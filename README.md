@@ -35,7 +35,7 @@ npx portico-validate https://mario.example.it
 ```
 
 ```
-AI-Ready: 62/100  https://mario.example.it
+AI-Ready: 65/100  https://mario.example.it
 
   manifest      20/20
   content       15/20

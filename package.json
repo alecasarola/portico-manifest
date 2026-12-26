@@ -20,7 +20,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json && chmod +x dist/cli.js",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --test \"test/*.test.mjs\"",
+    "prepublishOnly": "npm run build && npm test"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -33,5 +34,10 @@
     "agents",
     "attestation",
     "ed25519"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alecasarola/portico-manifest.git"
+  },
+  "homepage": "https://github.com/alecasarola/portico-manifest#readme"
 }
