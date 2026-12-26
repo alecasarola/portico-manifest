@@ -1,0 +1,39 @@
+{
+  "attestation": {
+    "issuer": "https://attest.example",
+    "kid": "test-2026-12",
+    "at": "2026-12-20T10:00:00Z",
+    "expires": "2027-03-20T10:00:00Z",
+    "subject": {
+      "url": "https://mario.example.it",
+      "version": "14",
+      "content_sha256": "9f2c000000000000000000000000000000000000000000000000000000000000"
+    },
+    "checks": [
+      "https",
+      "no_secrets",
+      "vuln_deps",
+      "security_headers",
+      "cookie_consent",
+      "smoke_test"
+    ],
+    "report": "https://attest.example/r/abc123",
+    "sig": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9..Czq0T51KxaeS9bVCVPSEWg_m2fHv0Wc4Z_mayId5IS0fPPfWoz8Lr1QJ68Fyg1ajMeqMqCuaXa-eaueCF62ACw"
+  },
+  "url": "https://copia.example.com",
+  "now": "2027-01-10T00:00:00Z",
+  "expect": {
+    "signature": "valid",
+    "bound": false,
+    "expired": false,
+    "tooLong": false,
+    "checks": [
+      "https",
+      "no_secrets",
+      "vuln_deps",
+      "security_headers",
+      "cookie_consent",
+      "smoke_test"
+    ]
+  }
+}
