@@ -1,0 +1,7 @@
+{
+  "spec": "1.0",
+  "app": { "name": "Warehouse Desk", "url": "https://desk.example.com", "lang": ["en"] },
+  "modules": [
+    { "id": "account", "type": "account", "url": "https://desk.example.com/login", "desc": "staff only: stock and deliveries" }
+  ]
+}

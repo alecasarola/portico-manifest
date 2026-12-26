@@ -1,0 +1,11 @@
+{
+  "spec": "1.0",
+  "updated": "2026-12-18T09:00:00Z",
+  "app": { "name": "Studio Bianchi Online", "url": "https://studiobianchi.example", "lang": ["it"] },
+  "for": { "who": "privati e piccole imprese della provincia", "sector": "accounting", "region": ["IT"] },
+  "price": { "model": "quote" },
+  "modules": [
+    { "id": "contact", "type": "contact", "url": "https://studiobianchi.example/contatti", "desc": "richiesta di appuntamento in studio o in video" },
+    { "id": "quote", "type": "quote", "url": "https://studiobianchi.example/preventivo", "desc": "preventivo per contabilità e dichiarazioni" }
+  ]
+}
