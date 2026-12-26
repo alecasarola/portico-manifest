@@ -6,3 +6,7 @@ export { sign, verify, sameUrl, MAX_DAYS } from './attest.js';
 export type { Attestation, Jwks, Verification } from './attest.js';
 export { score, SCORE_TABLE, AI_AGENTS, visibleText, blocksAi } from './score.js';
 export type { Area, ScoreInput, ScoreItem, ScoreResult } from './score.js';
+export { get, LIMITS } from './fetch.js';
+export type { Got } from './fetch.js';
+export { validate } from './validate.js';
+export type { ValidateResult, ValidateOptions } from './validate.js';
