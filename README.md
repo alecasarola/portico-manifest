@@ -65,7 +65,7 @@ check(manifest);                     // { ok, errors: [{ path, message }] }
 await validate('https://mario.example.it');  // { total, items, notes, errors }
 ```
 
-No runtime dependencies. Node 20 or later.
+No runtime dependencies. Node 22 or later.
 
 ## Become an attestor
 
