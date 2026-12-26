@@ -1,0 +1,38 @@
+# Publishes the package to npm. Runs when a GitHub release is published,
+# or by hand (Actions > publish > Run workflow).
+#
+# Authentication, one of:
+# - Trusted publishing (no token): on npmjs.com, package settings >
+#   Trusted publisher > GitHub Actions, repository
+#   alecasarola/portico-manifest, workflow publish.yml.
+# - A token: an npm "Automation" (granular, publish) token saved as the
+#   repository secret NPM_TOKEN. Needed for the very first publish if the
+#   package does not exist on npm yet.
+#
+# --provenance links the package to this repository and workflow: the
+# repository must be public.
+name: publish
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
