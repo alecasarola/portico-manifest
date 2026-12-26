@@ -175,9 +175,9 @@ who signed rather than judging them.
   the lines by path (UTF-16 code units). The per-file hashes are SHA-256 in
   lowercase hex. Then take the SHA-256 of the whole text, in lowercase hex.
   `test-vectors/canonical/content-hash.json` is a worked example.
-- After `expires`, a validator says "attestation expired". It loses the
-  `att_fresh` and `fresh_recent` points (§6); it never reads as a problem with
-  the app.
+- After `expires`, a validator says "attestation expired". An expired
+  attestation is worth no points (§6); it never reads as a problem with the
+  app.
 
 ## 6. The AI-Ready score
 
@@ -204,12 +204,13 @@ at most 30. No point depends on any particular platform or attestor.
 | `find_sitemap` | findability | `/sitemap.xml` answers, or `robots.txt` has a `Sitemap` line. | 5 |
 | `att_signature` | attestations | An attestation verified with its issuer's published key, bound to this URL (§5.3) and lasting at most 90 days. | 10 |
 | `att_bound` | attestations | The same attestation is about this app. | 5 |
-| `att_fresh` | attestations | It has not expired. | 5 |
+| `att_fresh` | attestations | It has not expired (an expired attestation scores 0 on all four items). | 5 |
 | `att_checks` | attestations | It lists at least 4 different checks. | 5 |
-| `fresh_recent` | freshness | `updated`, or the `at` of an unexpired attestation from the items above, is within the last 30 days. | 5 |
+| `fresh_recent` | freshness | `updated`, or the `at` of an attestation that counts for the items above, is within the last 30 days. | 5 |
 
 The attestation items count only attestations that are valid, bound to this
-site, on a manifest whose `app.url` is this site, and no longer than 90 days.
+site, on a manifest whose `app.url` is this site, no longer than 90 days and
+not expired.
 So a signed block copied from another app scores 0 on all four.
 
 Exact rules, so that implementations agree:

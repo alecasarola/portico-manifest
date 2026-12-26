@@ -21,7 +21,7 @@ export const SCORE_TABLE: { id: string; area: Area; max: number; fix: string }[]
   { id: 'find_sitemap', area: 'findability', max: 5, fix: 'Publish a sitemap (/sitemap.xml or a Sitemap line in robots.txt).' },
   { id: 'att_signature', area: 'attestations', max: 10, fix: 'Add an attestation signed by an attestor whose key is published at <issuer>/.well-known/portico-keys.json, about this URL.' },
   { id: 'att_bound', area: 'attestations', max: 5, fix: 'The attestation must be about this app: subject.url must be the address of the manifest.' },
-  { id: 'att_fresh', area: 'attestations', max: 5, fix: 'Renew the attestation: it has expired.' },
+  { id: 'att_fresh', area: 'attestations', max: 5, fix: 'Get an attestation that has not expired: an expired one is worth no points.' },
   { id: 'att_checks', area: 'attestations', max: 5, fix: 'Run at least 4 checks before publishing and include them in the attestation.' },
   { id: 'fresh_recent', area: 'freshness', max: 5, fix: 'Update the manifest (updated) or get a new attestation: nothing in the last 30 days.' },
 ];
@@ -125,11 +125,11 @@ export function score(input: ScoreInput): ScoreResult {
   const description = [...head.matchAll(/<meta\b[^>]*>/gi)].some(([t]) => /\bname\s*=\s*["']?description\b/i.test(t) && /\bcontent\s*=\s*("\s*[^"\s][^"]*"|'\s*[^'\s][^']*')/i.test(t));
   const sameSite = !!m && origin(m.app?.url) !== '' && origin(m.app?.url) === origin(input.url);
 
-  // Attestations that count: a valid signature by a published key, about this app, not lasting over 90 days.
+  // Attestations that count: a valid signature by a published key, about this app, not lasting over 90 days, not expired.
   const raw: Obj[] = Array.isArray(m?.attestations) ? m!.attestations : [];
   const good = (input.attestations ?? [])
     .map((v, i) => ({ v, a: raw[i] ?? {} }))
-    .filter(({ v }) => sameSite && v.signature === 'valid' && v.bound && !v.tooLong);
+    .filter(({ v }) => sameSite && v.signature === 'valid' && v.bound && !v.tooLong && !v.expired);
 
   const pass: Record<string, boolean> = {
     manifest_valid: !!m && check(m).ok,
@@ -150,9 +150,9 @@ export function score(input: ScoreInput): ScoreResult {
     find_sitemap: input.sitemap,
     att_signature: good.length > 0,
     att_bound: good.length > 0,
-    att_fresh: good.some(({ v }) => !v.expired),
+    att_fresh: good.length > 0,
     att_checks: good.some(({ v }) => new Set(v.checks).size >= 4),
-    fresh_recent: (!!m && within(m.updated, 30, now)) || good.some(({ v, a }) => !v.expired && within(a.at, 30, now)),
+    fresh_recent: (!!m && within(m.updated, 30, now)) || good.some(({ a }) => within(a.at, 30, now)),
   };
 
   const items = SCORE_TABLE.map((t) => {

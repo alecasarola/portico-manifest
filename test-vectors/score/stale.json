@@ -1,5 +1,5 @@
 {
-  "note": "updated over 90 days ago, attestation expired",
+  "note": "updated over 90 days ago, attestation expired: an expired attestation is worth nothing",
   "input": {
     "url": "https://mario.example.it",
     "manifest": {
@@ -108,7 +108,7 @@
     "now": "2027-01-10T00:00:00Z"
   },
   "expect": {
-    "total": 85,
+    "total": 65,
     "items": {
       "manifest_valid": 10,
       "manifest_fresh": 0,
@@ -123,10 +123,10 @@
       "find_https": 5,
       "find_robots": 5,
       "find_sitemap": 5,
-      "att_signature": 10,
-      "att_bound": 5,
+      "att_signature": 0,
+      "att_bound": 0,
       "att_fresh": 0,
-      "att_checks": 5,
+      "att_checks": 0,
       "fresh_recent": 0
     }
   }
