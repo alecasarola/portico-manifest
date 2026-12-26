@@ -14,6 +14,8 @@ export interface CheckError {
 export interface CheckResult {
   ok: boolean;
   errors: CheckError[];
+  /** Values a 1.0 reader does not know, in a 1.x manifest (x > 0): read, not counted as errors. */
+  warnings: CheckError[];
 }
 
 type Obj = Record<string, unknown>;
@@ -39,14 +41,22 @@ export function isUrl(v: unknown): v is string {
  */
 export function check(manifest: unknown): CheckResult {
   const errors: CheckError[] = [];
+  const warnings: CheckError[] = [];
   const err = (path: string, message: string) => errors.push({ path, message });
   const m = manifest;
   if (!isObj(m)) {
     err('', 'the manifest must be a JSON object');
-    return { ok: false, errors };
+    return { ok: false, errors, warnings };
   }
 
-  if (m.spec !== '1.0') err('spec', 'must be "1.0"');
+  if (!(typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec))) err('spec', 'must be "1.0" (or a later 1.x)');
+  // A later 1.x may add listed values: a 1.0 reader warns instead of failing.
+  const newer = typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec) && m.spec !== '1.0';
+  const listed = (path: string, v: unknown, list: readonly string[]) => {
+    if (list.includes(v as string)) return;
+    if (newer && typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v)) warnings.push({ path, message: `not a 1.0 value: ${v}` });
+    else err(path, `one of ${list.join(', ')}`);
+  };
   if (m.updated !== undefined && !(typeof m.updated === 'string' && DATE.test(m.updated))) err('updated', 'must be an RFC 3339 date-time');
 
   if (!isObj(m.app)) {
@@ -75,14 +85,14 @@ export function check(manifest: unknown): CheckResult {
   if (m.price !== undefined) {
     if (!isObj(m.price)) err('price', 'must be an object');
     else {
-      if (!(ENUMS.priceModel as readonly unknown[]).includes(m.price.model)) err('price.model', `one of ${ENUMS.priceModel.join(', ')}`);
+      listed('price.model', m.price.model, ENUMS.priceModel);
       if (m.price.from !== undefined) {
         const f = m.price.from;
         if (!isObj(f)) err('price.from', 'must be an object');
         else {
           if (typeof f.amount !== 'number' || !(f.amount >= 0)) err('price.from.amount', 'a number, 0 or more');
           if (!(typeof f.currency === 'string' && /^[A-Z]{3}$/.test(f.currency))) err('price.from.currency', 'an ISO 4217 code, e.g. "EUR"');
-          if (f.every !== undefined && !(ENUMS.every as readonly unknown[]).includes(f.every)) err('price.from.every', `one of ${ENUMS.every.join(', ')}`);
+          if (f.every !== undefined) listed('price.from.every', f.every, ENUMS.every);
         }
       }
       if (m.price.trial_days !== undefined && !(Number.isInteger(m.price.trial_days) && (m.price.trial_days as number) >= 0)) {
@@ -112,7 +122,7 @@ export function check(manifest: unknown): CheckResult {
       if (!isObj(x)) return err(at, 'must be an object');
       if (!(typeof x.id === 'string' && /^[a-z0-9][a-z0-9_-]{0,40}$/.test(x.id)) || ids.has(x.id)) err(`${at}.id`, 'a unique lowercase id');
       else ids.add(x.id);
-      if (!(ENUMS.moduleType as readonly unknown[]).includes(x.type)) err(`${at}.type`, `one of ${ENUMS.moduleType.join(', ')}`);
+      listed(`${at}.type`, x.type, ENUMS.moduleType);
       if (!isUrl(x.url)) err(`${at}.url`, 'an absolute http(s) URL (not a path)');
       if (x.desc !== undefined && !isStr(x.desc, 120)) err(`${at}.desc`, '1-120 characters');
     });
@@ -120,13 +130,13 @@ export function check(manifest: unknown): CheckResult {
 
   if (m.attestations !== undefined) {
     if (!Array.isArray(m.attestations)) err('attestations', 'must be a list');
-    else m.attestations.forEach((a, i) => checkAttestation(a, `attestations[${i}]`, err));
+    else m.attestations.forEach((a, i) => checkAttestation(a, `attestations[${i}]`, err, listed));
   }
 
-  return { ok: errors.length === 0, errors };
+  return { ok: errors.length === 0, errors, warnings };
 }
 
-function checkAttestation(a: unknown, at: string, err: (path: string, message: string) => void) {
+function checkAttestation(a: unknown, at: string, err: (path: string, message: string) => void, listed: (path: string, v: unknown, list: readonly string[]) => void) {
   if (!isObj(a)) return err(at, 'must be an object');
   if (!isUrl(a.issuer) || !String(a.issuer).startsWith('https://')) err(`${at}.issuer`, 'an https URL');
   if (!isStr(a.kid, 100)) err(`${at}.kid`, 'required');
@@ -141,7 +151,7 @@ function checkAttestation(a: unknown, at: string, err: (path: string, message: s
   }
   if (!Array.isArray(a.checks)) err(`${at}.checks`, 'a list');
   else a.checks.forEach((c, j) => {
-    if (!(ENUMS.checks as readonly unknown[]).includes(c)) err(`${at}.checks[${j}]`, `one of ${ENUMS.checks.join(', ')}`);
+    listed(`${at}.checks[${j}]`, c, ENUMS.checks);
   });
   if (a.report !== undefined && !isUrl(a.report)) err(`${at}.report`, 'an absolute http(s) URL');
   if (!(typeof a.sig === 'string' && /^[A-Za-z0-9_-]+\.\.[A-Za-z0-9_-]+$/.test(a.sig))) err(`${at}.sig`, 'a detached compact JWS ("header..signature")');

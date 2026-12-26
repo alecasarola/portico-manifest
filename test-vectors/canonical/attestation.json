@@ -1,0 +1,22 @@
+{
+  "input": {
+    "subject": {
+      "version": "14",
+      "url": "https://mario.example.it",
+      "content_sha256": "9f2c000000000000000000000000000000000000000000000000000000000000"
+    },
+    "issuer": "https://attest.example",
+    "kid": "test-2026-12",
+    "at": "2026-12-20T10:00:00Z",
+    "expires": "2027-03-20T10:00:00Z",
+    "checks": [
+      "https",
+      "smoke_test"
+    ],
+    "x-note": "caffè «buono»\u0001\n",
+    "report": "https://attest.example/r/abc"
+  },
+  "canonical": "{\"at\":\"2026-12-20T10:00:00Z\",\"checks\":[\"https\",\"smoke_test\"],\"expires\":\"2027-03-20T10:00:00Z\",\"issuer\":\"https://attest.example\",\"kid\":\"test-2026-12\",\"report\":\"https://attest.example/r/abc\",\"subject\":{\"content_sha256\":\"9f2c000000000000000000000000000000000000000000000000000000000000\",\"url\":\"https://mario.example.it\",\"version\":\"14\"},\"x-note\":\"caffè «buono»\\u0001\\n\"}",
+  "header": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9",
+  "signing_input": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9.eyJhdCI6IjIwMjYtMTItMjBUMTA6MDA6MDBaIiwiY2hlY2tzIjpbImh0dHBzIiwic21va2VfdGVzdCJdLCJleHBpcmVzIjoiMjAyNy0wMy0yMFQxMDowMDowMFoiLCJpc3N1ZXIiOiJodHRwczovL2F0dGVzdC5leGFtcGxlIiwia2lkIjoidGVzdC0yMDI2LTEyIiwicmVwb3J0IjoiaHR0cHM6Ly9hdHRlc3QuZXhhbXBsZS9yL2FiYyIsInN1YmplY3QiOnsiY29udGVudF9zaGEyNTYiOiI5ZjJjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwIiwidXJsIjoiaHR0cHM6Ly9tYXJpby5leGFtcGxlLml0IiwidmVyc2lvbiI6IjE0In0sIngtbm90ZSI6ImNhZmbDqCDCq2J1b25vwrtcdTAwMDFcbiJ9"
+}

@@ -1,0 +1,14 @@
+{
+  "input": {
+    "1": 4,
+    "€": 1,
+    "\r": 2,
+    "דּ": 3,
+    "😀": 5,
+    "": 6,
+    "ö": 7
+  },
+  "canonical": "{\"\\r\":2,\"1\":4,\"\":6,\"ö\":7,\"€\":1,\"😀\":5,\"דּ\":3}",
+  "header": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9",
+  "signing_input": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9.eyJcciI6MiwiMSI6NCwiwoAiOjYsIsO2Ijo3LCLigqwiOjEsIvCfmIAiOjUsIu-ssyI6M30"
+}

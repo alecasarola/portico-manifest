@@ -1,0 +1,282 @@
+{
+  "note": "only the first 20 modules are fetched and judged",
+  "input": {
+    "url": "https://mario.example.it",
+    "manifest": {
+      "spec": "1.0",
+      "updated": "2027-01-05T10:00:00Z",
+      "app": {
+        "name": "Prenota Da Mario",
+        "url": "https://mario.example.it",
+        "lang": [
+          "it",
+          "en"
+        ]
+      },
+      "for": {
+        "who": "ristoranti con 1-3 sedi",
+        "sector": "restaurants",
+        "region": [
+          "IT"
+        ]
+      },
+      "price": {
+        "model": "subscription",
+        "from": {
+          "amount": 29,
+          "currency": "EUR",
+          "every": "month"
+        },
+        "trial_days": 14
+      },
+      "brand": {
+        "activate": "https://portico.example/attiva/prenota?ref=agenzia-x",
+        "white_label": true,
+        "publisher": {
+          "name": "Agenzia X",
+          "url": "https://agenziax.example"
+        }
+      },
+      "modules": [
+        {
+          "id": "m0",
+          "type": "info",
+          "url": "https://mario.example.it/p0",
+          "desc": "pagina"
+        },
+        {
+          "id": "m1",
+          "type": "info",
+          "url": "https://mario.example.it/p1",
+          "desc": "pagina"
+        },
+        {
+          "id": "m2",
+          "type": "info",
+          "url": "https://mario.example.it/p2",
+          "desc": "pagina"
+        },
+        {
+          "id": "m3",
+          "type": "info",
+          "url": "https://mario.example.it/p3",
+          "desc": "pagina"
+        },
+        {
+          "id": "m4",
+          "type": "info",
+          "url": "https://mario.example.it/p4",
+          "desc": "pagina"
+        },
+        {
+          "id": "m5",
+          "type": "info",
+          "url": "https://mario.example.it/p5",
+          "desc": "pagina"
+        },
+        {
+          "id": "m6",
+          "type": "info",
+          "url": "https://mario.example.it/p6",
+          "desc": "pagina"
+        },
+        {
+          "id": "m7",
+          "type": "info",
+          "url": "https://mario.example.it/p7",
+          "desc": "pagina"
+        },
+        {
+          "id": "m8",
+          "type": "info",
+          "url": "https://mario.example.it/p8",
+          "desc": "pagina"
+        },
+        {
+          "id": "m9",
+          "type": "info",
+          "url": "https://mario.example.it/p9",
+          "desc": "pagina"
+        },
+        {
+          "id": "m10",
+          "type": "info",
+          "url": "https://mario.example.it/p10",
+          "desc": "pagina"
+        },
+        {
+          "id": "m11",
+          "type": "info",
+          "url": "https://mario.example.it/p11",
+          "desc": "pagina"
+        },
+        {
+          "id": "m12",
+          "type": "info",
+          "url": "https://mario.example.it/p12",
+          "desc": "pagina"
+        },
+        {
+          "id": "m13",
+          "type": "info",
+          "url": "https://mario.example.it/p13",
+          "desc": "pagina"
+        },
+        {
+          "id": "m14",
+          "type": "info",
+          "url": "https://mario.example.it/p14",
+          "desc": "pagina"
+        },
+        {
+          "id": "m15",
+          "type": "info",
+          "url": "https://mario.example.it/p15",
+          "desc": "pagina"
+        },
+        {
+          "id": "m16",
+          "type": "info",
+          "url": "https://mario.example.it/p16",
+          "desc": "pagina"
+        },
+        {
+          "id": "m17",
+          "type": "info",
+          "url": "https://mario.example.it/p17",
+          "desc": "pagina"
+        },
+        {
+          "id": "m18",
+          "type": "info",
+          "url": "https://mario.example.it/p18",
+          "desc": "pagina"
+        },
+        {
+          "id": "m19",
+          "type": "info",
+          "url": "https://mario.example.it/p19",
+          "desc": "pagina"
+        },
+        {
+          "id": "m20",
+          "type": "info",
+          "url": "https://mario.example.it/p20",
+          "desc": "pagina"
+        },
+        {
+          "id": "m21",
+          "type": "info",
+          "url": "https://mario.example.it/p21",
+          "desc": "pagina"
+        },
+        {
+          "id": "m22",
+          "type": "info",
+          "url": "https://mario.example.it/p22",
+          "desc": "pagina"
+        },
+        {
+          "id": "m23",
+          "type": "info",
+          "url": "https://mario.example.it/p23",
+          "desc": "pagina"
+        },
+        {
+          "id": "m24",
+          "type": "info",
+          "url": "https://mario.example.it/p24",
+          "desc": "pagina"
+        }
+      ],
+      "attestations": [
+        {
+          "issuer": "https://attest.example",
+          "kid": "k",
+          "at": "2027-01-02T10:00:00Z",
+          "expires": "2027-03-20T10:00:00Z",
+          "subject": {
+            "url": "https://mario.example.it",
+            "version": "14",
+            "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "checks": [
+            "https",
+            "no_secrets",
+            "vuln_deps",
+            "security_headers",
+            "cookie_consent",
+            "smoke_test"
+          ],
+          "sig": "a..b"
+        }
+      ]
+    },
+    "html": "<!doctype html><html lang=\"it\"><head><title>Prenota Da Mario</title><meta name=\"description\" content=\"Ristorante a Bari: prenota un tavolo o chiedi un preventivo.\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Restaurant\",\"name\":\"Da Mario\"}</script></head><body><h1>Da Mario</h1><p>Cucina pugliese dal 1987. Aperti a pranzo e a cena, chiusi il lunedì. Prenota online un tavolo fino a 8 coperti oppure chiedi un preventivo per catering ed eventi privati.</p></body></html>",
+    "robots": "User-agent: *\nDisallow: /admin\n",
+    "sitemap": true,
+    "https": true,
+    "moduleStatus": {
+      "https://mario.example.it/p0": 200,
+      "https://mario.example.it/p1": 200,
+      "https://mario.example.it/p2": 200,
+      "https://mario.example.it/p3": 200,
+      "https://mario.example.it/p4": 200,
+      "https://mario.example.it/p5": 200,
+      "https://mario.example.it/p6": 200,
+      "https://mario.example.it/p7": 200,
+      "https://mario.example.it/p8": 200,
+      "https://mario.example.it/p9": 200,
+      "https://mario.example.it/p10": 200,
+      "https://mario.example.it/p11": 200,
+      "https://mario.example.it/p12": 200,
+      "https://mario.example.it/p13": 200,
+      "https://mario.example.it/p14": 200,
+      "https://mario.example.it/p15": 200,
+      "https://mario.example.it/p16": 200,
+      "https://mario.example.it/p17": 200,
+      "https://mario.example.it/p18": 200,
+      "https://mario.example.it/p19": 200
+    },
+    "attestations": [
+      {
+        "signature": "valid",
+        "bound": true,
+        "expired": false,
+        "tooLong": false,
+        "checks": [
+          "https",
+          "no_secrets",
+          "vuln_deps",
+          "security_headers",
+          "cookie_consent",
+          "smoke_test"
+        ]
+      }
+    ],
+    "now": "2027-01-10T00:00:00Z"
+  },
+  "expect": {
+    "total": 100,
+    "items": {
+      "manifest_valid": 10,
+      "manifest_fresh": 5,
+      "manifest_url": 5,
+      "content_for": 5,
+      "content_price": 5,
+      "content_desc": 5,
+      "content_modules": 5,
+      "page_text": 5,
+      "page_meta": 5,
+      "page_structured": 5,
+      "find_https": 5,
+      "find_robots": 5,
+      "find_sitemap": 5,
+      "att_signature": 10,
+      "att_bound": 5,
+      "att_fresh": 5,
+      "att_checks": 5,
+      "fresh_recent": 5
+    }
+  }
+}

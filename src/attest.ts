@@ -39,14 +39,10 @@ function signingInput(att: Attestation, header: string): Uint8Array<ArrayBuffer>
   return enc.encode(`${header}.${b64u(enc.encode(canonicalize(rest)))}`);
 }
 
-/** The same address: scheme and host lowercase, no trailing slash, no query or fragment. */
+/** The same site: same scheme, host and port (the URL origin). One manifest per origin. */
 export function sameUrl(a: string, b: string): boolean {
   try {
-    const n = (s: string) => {
-      const u = new URL(s);
-      return `${u.protocol}//${u.host}${u.pathname.replace(/\/+$/, '')}`.toLowerCase();
-    };
-    return n(a) === n(b);
+    return new URL(a).origin === new URL(b).origin;
   } catch {
     return false;
   }
@@ -78,7 +74,8 @@ export async function verify(att: unknown, opts: { url: string; jwks: unknown; n
     const [header, empty, sig] = String(a.sig).split('.');
     if (!header || empty !== '' || !sig) return out;
     const h = JSON.parse(new TextDecoder().decode(unb64u(header)));
-    if (h.alg !== 'EdDSA' || h.kid !== a.kid) return out;
+    // Exactly alg and kid in the header: no crit, no b64, nothing that changes what is signed.
+    if (h.alg !== 'EdDSA' || h.kid !== a.kid || Object.keys(h).some((k) => k !== 'alg' && k !== 'kid')) return out;
     const keys = (opts.jwks as Jwks)?.keys;
     const jwk = Array.isArray(keys) ? keys.find((k) => k && k.kid === a.kid && k.kty === 'OKP' && k.crv === 'Ed25519') : undefined;
     if (!jwk) return { ...out, signature: 'key_not_found' };

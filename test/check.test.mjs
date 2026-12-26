@@ -7,7 +7,7 @@ const ex = (n) => JSON.parse(fs.readFileSync(new URL(`../examples/${n}.json`, im
 const paths = (m) => check(m).errors.map((e) => e.path);
 
 test('the examples are valid', () => {
-  for (const n of ['restaurant', 'studio', 'internal']) assert.deepEqual(check(ex(n)), { ok: true, errors: [] }, n);
+  for (const n of ['restaurant', 'studio', 'internal']) assert.deepEqual(check(ex(n)), { ok: true, errors: [], warnings: [] }, n);
 });
 
 test('the required fields, each with its path', () => {

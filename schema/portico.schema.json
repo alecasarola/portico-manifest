@@ -11,7 +11,8 @@
   ],
   "properties": {
     "spec": {
-      "const": "1.0"
+      "type": "string",
+      "pattern": "^1\\.\\d+$"
     },
     "updated": {
       "type": "string",

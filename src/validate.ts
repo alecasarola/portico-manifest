@@ -25,7 +25,17 @@ export interface ValidateOptions {
  */
 export async function validate(url: string, opts: ValidateOptions = {}): Promise<ValidateResult> {
   const notes: string[] = [];
-  const o = { fetch: opts.fetch, timeoutMs: opts.timeoutMs };
+  const all = new AbortController();
+  const deadline = setTimeout(() => all.abort(), LIMITS.totalMs);
+  try {
+    return await run(url, opts, notes, all.signal);
+  } finally {
+    clearTimeout(deadline);
+  }
+}
+
+async function run(url: string, opts: ValidateOptions, notes: string[], signal: AbortSignal): Promise<ValidateResult> {
+  const o = { fetch: opts.fetch, timeoutMs: opts.timeoutMs, signal };
   let u: URL;
   try {
     u = new URL(url);
@@ -34,7 +44,8 @@ export async function validate(url: string, opts: ValidateOptions = {}): Promise
     const r = score({ url, sitemap: false, https: false, moduleStatus: {}, now: opts.now ?? new Date() });
     return { ...r, url, notes: ['url: not an http(s) address'], errors: [] };
   }
-  const site = u.toString().replace(/\/+$/, '');
+  // The well-known address is at the root of the origin (RFC 8615): path, query and fragment are dropped.
+  const site = u.origin;
   const at = (p: string) => `${site}${p}`;
 
   const [mf, page, robots, sitemap] = await Promise.all([
@@ -64,9 +75,22 @@ export async function validate(url: string, opts: ValidateOptions = {}): Promise
   }));
 
   const keys = new Map<string, Promise<unknown>>();
-  const attestations: Verification[] = [];
-  for (const a of Array.isArray(m.attestations) ? m.attestations : []) {
-    const issuer = typeof a?.issuer === 'string' ? a.issuer.replace(/\/+$/, '') : '';
+  const list: any[] = Array.isArray(m.attestations) ? m.attestations : [];
+  if (list.length > LIMITS.attestations) notes.push(`attestations: only the first ${LIMITS.attestations} are looked at`);
+  const issuerOf = (a: any) => {
+    try {
+      const u = new URL(String(a?.issuer));
+      return u.protocol === 'https:' ? `${u.origin}${u.pathname.replace(/\/+$/, '')}` : '';
+    } catch {
+      return '';
+    }
+  };
+  for (const a of list.slice(0, LIMITS.attestations)) {
+    const issuer = issuerOf(a);
+    if (!keys.has(issuer) && keys.size >= LIMITS.issuers) {
+      notes.push(`keys of ${issuer}: skipped, over ${LIMITS.issuers} issuers`);
+      keys.set(issuer, Promise.resolve(null));
+    }
     if (!keys.has(issuer)) {
       keys.set(issuer, (async () => {
         if (!issuer) return null;
@@ -83,8 +107,10 @@ export async function validate(url: string, opts: ValidateOptions = {}): Promise
         }
       })());
     }
-    attestations.push(await verify(a, { url: site, jwks: await keys.get(issuer), now: opts.now }));
   }
+  const attestations: Verification[] = await Promise.all(
+    list.slice(0, LIMITS.attestations).map(async (a) => verify(a, { url: site, jwks: await keys.get(issuerOf(a)), now: opts.now })),
+  );
 
   const sitemapLine = robots.ok && /^\s*sitemap\s*:/im.test(robots.text);
   const r = score({

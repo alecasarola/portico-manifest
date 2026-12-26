@@ -1,0 +1,17 @@
+{
+  "input": {
+    "n": [
+      333333333.3333333,
+      1e+30,
+      4.5,
+      0.002,
+      1e-27,
+      0,
+      100,
+      0.1
+    ]
+  },
+  "canonical": "{\"n\":[333333333.3333333,1e+30,4.5,0.002,1e-27,0,100,0.1]}",
+  "header": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9",
+  "signing_input": "eyJhbGciOiJFZERTQSIsImtpZCI6InRlc3QtMjAyNi0xMiJ9.eyJuIjpbMzMzMzMzMzMzLjMzMzMzMzMsMWUrMzAsNC41LDAuMDAyLDFlLTI3LDAsMTAwLDAuMV19"
+}

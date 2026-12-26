@@ -6,6 +6,11 @@ export const LIMITS = {
   timeoutMs: 10000,
   redirects: 3,
   modules: 20,
+  /** Attestations looked at, and distinct issuers whose keys are fetched. */
+  attestations: 10,
+  issuers: 5,
+  /** One deadline for a whole validate() run. */
+  totalMs: 30000,
 };
 
 export type Got =
@@ -16,10 +21,13 @@ export type Got =
  * GET [url] with a byte limit and a timeout, following up to 3 redirects.
  * Never throws.
  */
-export async function get(url: string, opts: { maxBytes: number; timeoutMs?: number; fetch?: typeof fetch; bodyless?: boolean }): Promise<Got> {
+export async function get(url: string, opts: { maxBytes: number; timeoutMs?: number; fetch?: typeof fetch; bodyless?: boolean; signal?: AbortSignal }): Promise<Got> {
   const f = opts.fetch ?? fetch;
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), opts.timeoutMs ?? LIMITS.timeoutMs);
+  const stop = () => ctl.abort();
+  if (opts.signal?.aborted) ctl.abort();
+  opts.signal?.addEventListener('abort', stop);
   try {
     let at = url;
     for (let hop = 0; ; hop++) {
@@ -68,5 +76,6 @@ export async function get(url: string, opts: { maxBytes: number; timeoutMs?: num
     return { ok: false, error: ctl.signal.aborted ? 'timeout' : 'network' };
   } finally {
     clearTimeout(timer);
+    opts.signal?.removeEventListener('abort', stop);
   }
 }

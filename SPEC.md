@@ -23,6 +23,9 @@ https://<app>/.well-known/portico.json
 - A page may also point to it with
   `<link rel="portico-manifest" href="https://<app>/.well-known/portico.json">`. This is optional.
 - There is no central registry: the manifest lives on the app's own site.
+- The address is always at the root of the origin (RFC 8615): one manifest per
+  scheme, host and port. A validator given `https://x.example/menu?utm=1` reads
+  `https://x.example/.well-known/portico.json`.
 
 ## 2. Conventions
 
@@ -39,7 +42,7 @@ Required: `spec`, `app.name`, `app.url`, and at least one module. Everything els
 
 | Field | Type | Meaning |
 |---|---|---|
-| `spec` | `"1.0"` | The version of this specification. |
+| `spec` | `"1.0"` | The version of this specification (a later `1.x` is read too, §9). |
 | `updated` | date-time | When the manifest last changed. |
 | `app` | object | The app. |
 | `app.name` | string, 1-120 | Its name, as users see it. |
@@ -137,6 +140,13 @@ To verify, rebuild the payload from the attestation as served (steps 1-2), put
 it between the two dots, and check the signature with the key whose `kid`
 matches, from the issuer's key set.
 
+- The protected header has exactly `alg` and `kid`. A header with any other
+  parameter (such as `crit` or `b64`) is invalid.
+- The header's `kid` equals the attestation's `kid`, and selects the key.
+- Every key except `sig` is signed, including any `x-` extension key.
+- `test-vectors/canonical/` gives, for sample inputs, the canonical JSON, the
+  header and the exact signing input.
+
 ### 5.2 Keys
 
 `<issuer>/.well-known/portico-keys.json` is a JSON Web Key Set (RFC 7517) of
@@ -155,14 +165,19 @@ who signed rather than judging them.
 
 ### 5.3 What an attestation is bound to
 
-- `subject.url` must be the address the manifest was served from, and
-  `app.url`. An attestation copied onto another app does not count there.
+- `subject.url` must have the same origin (scheme, host and port) as the site
+  the manifest was served from, and `app.url` must have that origin too.
+  Path, query and fragment are not compared. An attestation copied onto
+  another app does not count there.
 - `subject.content_sha256` is the fingerprint of the files published in that
   version. Write one line per file, `<path>\t<sha256 of the file>\n`, with
   paths relative to the site root, `/` as separator and no leading `/`. Sort
-  the lines by path (UTF-16 code units). Then take the SHA-256 of the whole
-  text, in lowercase hex.
-- After `expires`, a validator says "attestation expired", and nothing more.
+  the lines by path (UTF-16 code units). The per-file hashes are SHA-256 in
+  lowercase hex. Then take the SHA-256 of the whole text, in lowercase hex.
+  `test-vectors/canonical/content-hash.json` is a worked example.
+- After `expires`, a validator says "attestation expired". It loses the
+  `att_fresh` and `fresh_recent` points (§6); it never reads as a problem with
+  the app.
 
 ## 6. The AI-Ready score
 
@@ -194,8 +209,25 @@ at most 30. No point depends on any particular platform or attestor.
 | `fresh_recent` | freshness | `updated`, or the `at` of an unexpired attestation from the items above, is within the last 30 days. | 5 |
 
 The attestation items count only attestations that are valid, bound to this
-URL and no longer than 90 days. So a signed block copied from another app
-scores 0 on all four.
+site, on a manifest whose `app.url` is this site, and no longer than 90 days.
+So a signed block copied from another app scores 0 on all four.
+
+Exact rules, so that implementations agree:
+
+- **Manifest validity** is the reference validator's `check()`: the JSON Schema
+  plus date-times that parse, absolute `http(s)` URLs and unique module ids.
+  The schema alone is a convenience.
+- **Dates**: "within the last N days" means not older than N × 24 hours and
+  not more than 24 hours in the future.
+- **Visible text** (`page_text`): remove `<head>…</head>`, then `<script>`,
+  `<style>`, `<noscript>` and `<template>` elements with their content, then
+  comments, then every tag, then every entity (`&…;`). Collapse white space to
+  one space and trim. At least 80 UTF-16 code units must remain.
+- **Meta** (`page_meta`): a non-empty `<title>` and a `<meta>` with
+  `name="description"` and a non-empty `content`, in `<head>`, attributes in
+  any order; `lang` on `<html>`.
+- **Modules** (`content_modules`): the first 20 modules are judged.
+- `test-vectors/score/` gives inputs already fetched and the expected points.
 
 Every item a site misses comes with one line on how to fix it.
 
@@ -210,6 +242,9 @@ too:
 - Manifest and key sets: at most 256 KB each. Pages: at most 2 MB.
 - At most 10 seconds per request, and at most 3 redirects.
 - At most 20 modules checked.
+- At most 10 attestations looked at, and the keys of at most 5 distinct
+  issuers fetched, in parallel.
+- At most 30 seconds for the whole run.
 - Only `http:` and `https:` addresses.
 
 A validator offered as a web service also refuses private and local
@@ -234,7 +269,9 @@ a manifest or an attestation.
 ## 9. Versions
 
 `spec` names the version. Versions 1.x add optional fields and listed values:
-a 1.0 consumer can read a 1.x manifest. A change that breaks this is 2.0.
+a 1.0 consumer can read a 1.x manifest. In a manifest whose `spec` is a later
+1.x, a listed value the reader does not know is a warning, not an error. A
+change that breaks this is 2.0.
 
 The JSON Schema is in `schema/portico.schema.json`. Test vectors shared by
 implementations are in `test-vectors/`.

@@ -1,5 +1,6 @@
 import { check } from './check.js';
 import type { Verification } from './attest.js';
+import { LIMITS } from './fetch.js';
 
 export type Area = 'manifest' | 'content' | 'page' | 'findability' | 'attestations' | 'freshness';
 
@@ -116,28 +117,33 @@ export function score(input: ScoreInput): ScoreResult {
   const m: Obj | undefined = typeof input.manifest === 'object' && input.manifest !== null && !Array.isArray(input.manifest) ? (input.manifest as Obj) : undefined;
   const now = input.now;
   const modules: Obj[] = Array.isArray(m?.modules) ? m!.modules.filter((x: unknown) => typeof x === 'object' && x !== null) : [];
+  // Only the first LIMITS.modules are fetched, so only those are judged.
+  const checked = modules.slice(0, LIMITS.modules);
   const html = input.html ?? '';
-  const head = /<head[\s\S]*?<\/head>/i.exec(html)?.[0] ?? html;
+  const head = /<head\b[\s\S]*?<\/head>/i.exec(html)?.[0] ?? '';
+  const body = html.replace(/<head\b[\s\S]*?<\/head>/i, ' ');
+  const description = [...head.matchAll(/<meta\b[^>]*>/gi)].some(([t]) => /\bname\s*=\s*["']?description\b/i.test(t) && /\bcontent\s*=\s*("\s*[^"\s][^"]*"|'\s*[^'\s][^']*')/i.test(t));
+  const sameSite = !!m && origin(m.app?.url) !== '' && origin(m.app?.url) === origin(input.url);
 
   // Attestations that count: a valid signature by a published key, about this app, not lasting over 90 days.
   const raw: Obj[] = Array.isArray(m?.attestations) ? m!.attestations : [];
   const good = (input.attestations ?? [])
     .map((v, i) => ({ v, a: raw[i] ?? {} }))
-    .filter(({ v }) => v.signature === 'valid' && v.bound && !v.tooLong);
+    .filter(({ v }) => sameSite && v.signature === 'valid' && v.bound && !v.tooLong);
 
   const pass: Record<string, boolean> = {
     manifest_valid: !!m && check(m).ok,
-    manifest_fresh: !!m && m.spec === '1.0' && within(m.updated, 90, now),
-    manifest_url: !!m && origin(m.app?.url) !== '' && origin(m.app?.url) === origin(input.url),
+    manifest_fresh: !!m && typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec) && within(m.updated, 90, now),
+    manifest_url: sameSite,
     content_for: !!m && typeof m.for?.who === 'string' && m.for.who.trim() !== '' && typeof m.for?.sector === 'string' && m.for.sector !== '',
-    content_price: !!m && typeof m.price?.model === 'string' && check({ spec: '1.0', app: { name: 'x', url: 'https://x.example' }, modules: [{ id: 'x', type: 'info', url: 'https://x.example' }], price: m.price }).ok,
+    content_price: !!m && typeof m.price?.model === 'string' && check({ spec: typeof m.spec === 'string' ? m.spec : '1.0', app: { name: 'x', url: 'https://x.example' }, modules: [{ id: 'x', type: 'info', url: 'https://x.example' }], price: m.price }).ok,
     content_desc: modules.length > 0 && modules.every((x) => typeof x.desc === 'string' && x.desc.trim() !== ''),
-    content_modules: modules.length > 0 && modules.every((x) => {
+    content_modules: checked.length > 0 && checked.every((x) => {
       const s = input.moduleStatus[String(x.url)];
       return typeof s === 'number' && s >= 200 && s < 400;
     }),
-    page_text: visibleText(html).length >= 80,
-    page_meta: /<title>\s*[^<\s][^<]*<\/title>/i.test(head) && /<meta\b[^>]*name=["']description["'][^>]*content=["']\s*[^"'\s]/i.test(head) && /<html\b[^>]*\blang=["'][a-z]/i.test(html),
+    page_text: visibleText(body).length >= 80,
+    page_meta: /<title\b[^>]*>\s*[^<\s][^<]*<\/title>/i.test(head) && description && /<html\b[^>]*\blang\s*=\s*["']?[a-z]/i.test(html),
     page_structured: /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?"@type"[\s\S]*?<\/script>/i.test(html),
     find_https: input.https,
     find_robots: !blocksAi(input.robots),
