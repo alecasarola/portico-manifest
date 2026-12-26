@@ -1,0 +1,41 @@
+{
+  "note": "a good page without a manifest: at most 30",
+  "input": {
+    "url": "https://mario.example.it",
+    "manifest": null,
+    "html": "<!doctype html><html lang=\"it\"><head><title>Prenota Da Mario</title><meta name=\"description\" content=\"Ristorante a Bari: prenota un tavolo o chiedi un preventivo.\"><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":\"Restaurant\",\"name\":\"Da Mario\"}</script></head><body><h1>Da Mario</h1><p>Cucina pugliese dal 1987. Aperti a pranzo e a cena, chiusi il lunedì. Prenota online un tavolo fino a 8 coperti oppure chiedi un preventivo per catering ed eventi privati.</p></body></html>",
+    "robots": "User-agent: *\nDisallow: /admin\n",
+    "sitemap": true,
+    "https": true,
+    "moduleStatus": {
+      "https://mario.example.it/": 200,
+      "https://mario.example.it/prenota": 200,
+      "https://mario.example.it/preventivo": 200
+    },
+    "attestations": [],
+    "now": "2027-01-10T00:00:00Z"
+  },
+  "expect": {
+    "total": 30,
+    "items": {
+      "manifest_valid": 0,
+      "manifest_fresh": 0,
+      "manifest_url": 0,
+      "content_for": 0,
+      "content_price": 0,
+      "content_desc": 0,
+      "content_modules": 0,
+      "page_text": 5,
+      "page_meta": 5,
+      "page_structured": 5,
+      "find_https": 5,
+      "find_robots": 5,
+      "find_sitemap": 5,
+      "att_signature": 0,
+      "att_bound": 0,
+      "att_fresh": 0,
+      "att_checks": 0,
+      "fresh_recent": 0
+    }
+  }
+}
