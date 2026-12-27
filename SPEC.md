@@ -101,7 +101,7 @@ of its user, after the user has approved it. Everything here is optional: a
 
 | Field | Type | Meaning |
 |---|---|---|
-| `action.endpoint` | URL | Where the agent sends the request. `https://`, with the same origin as `app.url`. |
+| `action.endpoint` | URL | Where the agent sends the request. `https://`, with the same origin as `app.url`: compared as written, in ASCII without white space, scheme and host in any case, the default port optional. No other normalising (an IDN host must be written as `xn--…` in both). |
 | `action.method` | `"POST"` | The only value in 1.1. |
 | `action.consent` | `"required"` | The only value in 1.1: the agent sends only what its user approved, and says so in the request. |
 | `action.docs` | URL | Optional: a page that explains the action to people. |
@@ -136,7 +136,7 @@ Property names are lowercase slugs.
 | 400 | `invalid` | `errors`: a list of `{ "field", "code" }`, `code` one of `missing`, `long`, `invalid`, `contact` (an e-mail or a phone is needed). |
 | 403 | `consent_required` | `consent.given` was not `true`. |
 | 429 | `busy` | Too many requests. `retry_after` in seconds. |
-| 404 | | The action is switched off. Send the user to `url`. |
+| 404 | `off` | The action is switched off. Send the user to `url`. |
 
 `GET endpoint` answers `{"action": <the same object as in the manifest>}`,
 so an agent can check it before sending.

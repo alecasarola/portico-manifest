@@ -1,0 +1,62 @@
+{
+  "note": "Origins are compared as written, in ASCII: an endpoint never matches a host that is not ASCII.",
+  "manifest": {
+    "spec": "1.1",
+    "updated": "2026-12-27T09:00:00Z",
+    "app": {
+      "name": "Idraulica Rossi",
+      "url": "https://café.example",
+      "lang": [
+        "it"
+      ]
+    },
+    "price": {
+      "model": "quote"
+    },
+    "modules": [
+      {
+        "id": "quote",
+        "type": "quote",
+        "url": "https://café.example/preventivo",
+        "desc": "preventivo per riparazioni e impianti",
+        "action": {
+          "endpoint": "https://xn--caf-dma.example/a",
+          "method": "POST",
+          "consent": "required",
+          "input": {
+            "type": "object",
+            "required": [
+              "description",
+              "name"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "what the job is"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 200,
+                "format": "email"
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 30,
+                "format": "tel"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ok": false,
+  "errors": [
+    "modules[0].action.endpoint"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "note": "Scheme and host in any case, and the default port written out, are the same origin.",
+  "manifest": {
+    "spec": "1.1",
+    "updated": "2026-12-27T09:00:00Z",
+    "app": {
+      "name": "Idraulica Rossi",
+      "url": "https://rossi.example.it",
+      "lang": [
+        "it"
+      ]
+    },
+    "price": {
+      "model": "quote"
+    },
+    "modules": [
+      {
+        "id": "quote",
+        "type": "quote",
+        "url": "https://rossi.example.it/preventivo",
+        "desc": "preventivo per riparazioni e impianti",
+        "action": {
+          "endpoint": "HTTPS://Rossi.Example.IT:443/.well-known/portico/actions/quote",
+          "method": "POST",
+          "consent": "required",
+          "docs": "https://rossi.example.it/preventivo",
+          "input": {
+            "type": "object",
+            "required": [
+              "description",
+              "name"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "what the job is"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 200,
+                "format": "email"
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 30,
+                "format": "tel"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ok": true,
+  "errors": []
+}

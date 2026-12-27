@@ -55,7 +55,7 @@ export function check(manifest: unknown): CheckResult {
   const newer = typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec) && Number(m.spec.slice(2)) > LATEST_MINOR;
   const listed = (path: string, v: unknown, list: readonly string[]) => {
     if (list.includes(v as string)) return;
-    if (newer && typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v)) warnings.push({ path, message: `not a 1.0 value: ${v}` });
+    if (newer && typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v)) warnings.push({ path, message: `not a value this validator knows: ${v}` });
     else err(path, `one of ${list.join(', ')}`);
   };
   if (m.updated !== undefined && !(typeof m.updated === 'string' && DATE.test(m.updated))) err('updated', 'must be an RFC 3339 date-time');
@@ -141,6 +141,22 @@ export function check(manifest: unknown): CheckResult {
 /** The latest 1.x this validator knows: 1.1. */
 export const LATEST_MINOR = 1;
 
+/**
+ * The origin of [v] as written (SPEC §4.1): lower-case scheme and host, the
+ * port without the default; null for text that is not plain ASCII without
+ * white space, or has user info. Never normalises addresses, so that every
+ * implementation agrees.
+ */
+export function originOf(v: unknown): string | null {
+  if (typeof v !== 'string' || !/^[\x21-\x7e]+$/.test(v)) return null;
+  const m = /^(https?):\/\/([^/?#:@]+)(?::(\d+))?(?:[/?#]|$)/i.exec(v);
+  if (!m) return null;
+  const scheme = m[1].toLowerCase();
+  const digits = m[3]?.replace(/^0+(?=\d)/, '');
+  const port = digits === undefined || digits === (scheme === 'https' ? '443' : '80') ? '' : `:${digits}`;
+  return `${scheme}://${m[2].toLowerCase()}${port}`;
+}
+
 /** The formats an action input may name (1.1). */
 const FORMATS = ['email', 'tel'];
 
@@ -150,11 +166,8 @@ const FORMATS = ['email', 'tel'];
  */
 function checkAction(a: unknown, at: string, appUrl: unknown, err: (path: string, message: string) => void) {
   if (!isObj(a)) return err(at, 'an object with endpoint, method, input and consent');
-  let sameOrigin = false;
-  if (isUrl(a.endpoint) && isUrl(appUrl)) {
-    const e = new URL(a.endpoint);
-    sameOrigin = e.protocol === 'https:' && e.origin === new URL(appUrl).origin;
-  }
+  const e = originOf(a.endpoint);
+  const sameOrigin = isUrl(a.endpoint) && e !== null && e.startsWith('https://') && e === originOf(appUrl);
   if (!sameOrigin) err(`${at}.endpoint`, 'an https URL with the origin of app.url');
   if (a.method !== 'POST') err(`${at}.method`, '"POST"');
   if (a.consent !== 'required') err(`${at}.consent`, '"required"');

@@ -1,0 +1,62 @@
+{
+  "note": "No normalising of addresses: the host is the same text, case aside.",
+  "manifest": {
+    "spec": "1.1",
+    "updated": "2026-12-27T09:00:00Z",
+    "app": {
+      "name": "Idraulica Rossi",
+      "url": "https://127.0.0.1",
+      "lang": [
+        "it"
+      ]
+    },
+    "price": {
+      "model": "quote"
+    },
+    "modules": [
+      {
+        "id": "quote",
+        "type": "quote",
+        "url": "https://127.0.0.1/p",
+        "desc": "preventivo per riparazioni e impianti",
+        "action": {
+          "endpoint": "https://0x7f.1/a",
+          "method": "POST",
+          "consent": "required",
+          "input": {
+            "type": "object",
+            "required": [
+              "description",
+              "name"
+            ],
+            "properties": {
+              "description": {
+                "type": "string",
+                "maxLength": 2000,
+                "description": "what the job is"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 200,
+                "format": "email"
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 30,
+                "format": "tel"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ok": false,
+  "errors": [
+    "modules[0].action.endpoint"
+  ]
+}
