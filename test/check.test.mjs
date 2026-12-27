@@ -7,7 +7,7 @@ const ex = (n) => JSON.parse(fs.readFileSync(new URL(`../examples/${n}.json`, im
 const paths = (m) => check(m).errors.map((e) => e.path);
 
 test('the examples are valid', () => {
-  for (const n of ['restaurant', 'studio', 'internal']) assert.deepEqual(check(ex(n)), { ok: true, errors: [], warnings: [] }, n);
+  for (const n of ['restaurant', 'studio', 'internal', 'craftsman']) assert.deepEqual(check(ex(n)), { ok: true, errors: [], warnings: [] }, n);
 });
 
 test('the required fields, each with its path', () => {
@@ -46,4 +46,21 @@ test('attestations: the shape, the known checks', () => {
   m.attestations[0].subject.content_sha256 = 'zz';
   delete m.attestations[0].sig;
   assert.deepEqual(paths(m), ['attestations[0].subject.content_sha256', 'attestations[0].sig']);
+});
+
+test('1.1 actions: the shared vectors (test-vectors/check)', () => {
+  const dir = new URL('../test-vectors/check/', import.meta.url);
+  const names = fs.readdirSync(dir).filter((n) => n.endsWith('.json'));
+  assert.ok(names.length >= 9);
+  for (const n of names) {
+    const v = JSON.parse(fs.readFileSync(new URL(n, dir), 'utf8'));
+    const r = check(v.manifest);
+    assert.equal(r.ok, v.ok, n);
+    assert.deepEqual(r.errors.map((e) => e.path), v.errors, n);
+  }
+});
+
+test('1.1 actions: a 1.0 manifest with an action still reads (an unknown field)', () => {
+  const v = JSON.parse(fs.readFileSync(new URL('../test-vectors/check/action-valid.json', import.meta.url), 'utf8'));
+  assert.equal(check({ ...v.manifest, spec: '1.0' }).ok, true);
 });

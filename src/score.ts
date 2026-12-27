@@ -7,7 +7,7 @@ export type Area = 'manifest' | 'content' | 'page' | 'findability' | 'attestatio
 /** The AI-Ready table of the specification (SPEC.md §6): 100 points. */
 export const SCORE_TABLE: { id: string; area: Area; max: number; fix: string }[] = [
   { id: 'manifest_valid', area: 'manifest', max: 10, fix: 'Serve a valid manifest at /.well-known/portico.json (run portico-validate on the file to see each field to fix).' },
-  { id: 'manifest_fresh', area: 'manifest', max: 5, fix: 'Set "spec": "1.0" and an "updated" date within the last 90 days.' },
+  { id: 'manifest_fresh', area: 'manifest', max: 5, fix: 'Set "spec": "1.1" and an "updated" date within the last 90 days.' },
   { id: 'manifest_url', area: 'manifest', max: 5, fix: 'Make app.url the address the manifest is served from.' },
   { id: 'content_for', area: 'content', max: 5, fix: 'Say who the app is for: for.who and for.sector.' },
   { id: 'content_price', area: 'content', max: 5, fix: 'Add price.model (free, freemium, subscription, one_time, usage or quote).' },

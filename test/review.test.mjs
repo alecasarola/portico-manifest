@@ -59,13 +59,17 @@ test('I3: binding is by origin, and app.url must be that origin too', async () =
 
 test('I4: a 1.x manifest with new listed values is read, with warnings', () => {
   const m = ex();
-  m.spec = '1.1';
+  m.spec = '1.2';
   m.price.model = 'pay_what_you_want';
   m.modules[0].type = 'chat';
   const r = check(m);
   assert.equal(r.ok, true, JSON.stringify(r.errors));
   assert.deepEqual(r.warnings.map((w) => w.path), ['price.model', 'modules[0].type']);
   assert.equal(check({ ...ex(), spec: '2.0' }).ok, false);
+  // 1.1 is known now: a value it does not list is an error in a 1.1 manifest.
+  const known = check({ ...m, spec: '1.1' });
+  assert.equal(known.ok, false);
+  assert.deepEqual(known.errors.map((e) => e.path), ['price.model', 'modules[0].type']);
   const s = pts(score({ url: 'https://mario.example.it', manifest: { ...m, updated: '2027-01-05T00:00:00Z' }, sitemap: false, https: true, moduleStatus: {}, now }));
   assert.equal(s.manifest_valid + s.manifest_fresh + s.content_price, 20);
 });

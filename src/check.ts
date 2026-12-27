@@ -1,4 +1,4 @@
-/** The lists of values of the Portico Manifest 1.0. */
+/** The lists of values of the Portico Manifest 1.x. */
 export const ENUMS = {
   priceModel: ['free', 'freemium', 'subscription', 'one_time', 'usage', 'quote'],
   moduleType: ['info', 'booking', 'quote', 'order', 'contact', 'catalog', 'account', 'other'],
@@ -14,7 +14,7 @@ export interface CheckError {
 export interface CheckResult {
   ok: boolean;
   errors: CheckError[];
-  /** Values a 1.0 reader does not know, in a 1.x manifest (x > 0): read, not counted as errors. */
+  /** Values this validator does not know, in a later 1.x manifest: read, not counted as errors. */
   warnings: CheckError[];
 }
 
@@ -51,7 +51,8 @@ export function check(manifest: unknown): CheckResult {
 
   if (!(typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec))) err('spec', 'must be "1.0" (or a later 1.x)');
   // A later 1.x may add listed values: a 1.0 reader warns instead of failing.
-  const newer = typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec) && m.spec !== '1.0';
+  // The latest known version is 1.1 (LATEST_MINOR).
+  const newer = typeof m.spec === 'string' && /^1\.\d+$/.test(m.spec) && Number(m.spec.slice(2)) > LATEST_MINOR;
   const listed = (path: string, v: unknown, list: readonly string[]) => {
     if (list.includes(v as string)) return;
     if (newer && typeof v === 'string' && /^[a-z][a-z0-9_]{0,40}$/.test(v)) warnings.push({ path, message: `not a 1.0 value: ${v}` });
@@ -125,6 +126,7 @@ export function check(manifest: unknown): CheckResult {
       listed(`${at}.type`, x.type, ENUMS.moduleType);
       if (!isUrl(x.url)) err(`${at}.url`, 'an absolute http(s) URL (not a path)');
       if (x.desc !== undefined && !isStr(x.desc, 120)) err(`${at}.desc`, '1-120 characters');
+      if (x.action !== undefined) checkAction(x.action, `${at}.action`, isObj(m.app) ? m.app.url : undefined, err);
     });
   }
 
@@ -134,6 +136,44 @@ export function check(manifest: unknown): CheckResult {
   }
 
   return { ok: errors.length === 0, errors, warnings };
+}
+
+/** The latest 1.x this validator knows: 1.1. */
+export const LATEST_MINOR = 1;
+
+/** The formats an action input may name (1.1). */
+const FORMATS = ['email', 'tel'];
+
+/**
+ * A module's action (1.1, §4.1): an https endpoint with the origin of
+ * `app.url`, POST, the user's consent, and a small JSON Schema of strings.
+ */
+function checkAction(a: unknown, at: string, appUrl: unknown, err: (path: string, message: string) => void) {
+  if (!isObj(a)) return err(at, 'an object with endpoint, method, input and consent');
+  let sameOrigin = false;
+  if (isUrl(a.endpoint) && isUrl(appUrl)) {
+    const e = new URL(a.endpoint);
+    sameOrigin = e.protocol === 'https:' && e.origin === new URL(appUrl).origin;
+  }
+  if (!sameOrigin) err(`${at}.endpoint`, 'an https URL with the origin of app.url');
+  if (a.method !== 'POST') err(`${at}.method`, '"POST"');
+  if (a.consent !== 'required') err(`${at}.consent`, '"required"');
+  if (a.docs !== undefined && !isUrl(a.docs)) err(`${at}.docs`, 'an absolute http(s) URL');
+  const i = a.input;
+  if (!isObj(i) || i.type !== 'object' || !isObj(i.properties)) return err(`${at}.input`, 'a JSON Schema with type "object" and properties');
+  const names = Object.keys(i.properties);
+  if (names.length < 1 || names.length > 20) err(`${at}.input.properties`, '1 to 20 properties');
+  for (const n of names) {
+    const p = i.properties[n];
+    const ok = /^[a-z][a-z0-9_]{0,40}$/.test(n) && isObj(p) && p.type === 'string' &&
+      Number.isInteger(p.maxLength) && (p.maxLength as number) >= 1 && (p.maxLength as number) <= 5000 &&
+      (p.format === undefined || FORMATS.includes(p.format as string)) &&
+      (p.description === undefined || isStr(p.description, 200));
+    if (!ok) err(`${at}.input.properties.${n}`, 'a string with maxLength 1-5000, an optional format (email, tel) and description');
+  }
+  if (i.required !== undefined && !(Array.isArray(i.required) && i.required.every((r) => typeof r === 'string' && names.includes(r)))) {
+    err(`${at}.input.required`, 'a list of property names');
+  }
 }
 
 function checkAttestation(a: unknown, at: string, err: (path: string, message: string) => void, listed: (path: string, v: unknown, list: readonly string[]) => void) {

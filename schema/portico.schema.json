@@ -191,6 +191,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 120
+        },
+        "action": {
+          "$ref": "#/$defs/action"
         }
       }
     },
@@ -270,6 +273,87 @@
         "sig": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "endpoint",
+        "method",
+        "input",
+        "consent"
+      ],
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "method": {
+          "const": "POST"
+        },
+        "consent": {
+          "const": "required"
+        },
+        "docs": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "input": {
+          "type": "object",
+          "required": [
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "type": {
+              "const": "object"
+            },
+            "required": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "properties": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 20,
+              "propertyNames": {
+                "pattern": "^[a-z][a-z0-9_]{0,40}$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "maxLength"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "string"
+                  },
+                  "maxLength": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  },
+                  "format": {
+                    "enum": [
+                      "email",
+                      "tel"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

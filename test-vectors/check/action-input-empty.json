@@ -1,0 +1,39 @@
+{
+  "note": "1 to 20 properties.",
+  "manifest": {
+    "spec": "1.1",
+    "updated": "2026-12-27T09:00:00Z",
+    "app": {
+      "name": "Idraulica Rossi",
+      "url": "https://rossi.example.it",
+      "lang": [
+        "it"
+      ]
+    },
+    "price": {
+      "model": "quote"
+    },
+    "modules": [
+      {
+        "id": "quote",
+        "type": "quote",
+        "url": "https://rossi.example.it/preventivo",
+        "desc": "preventivo per riparazioni e impianti",
+        "action": {
+          "endpoint": "https://rossi.example.it/.well-known/portico/actions/quote",
+          "method": "POST",
+          "consent": "required",
+          "docs": "https://rossi.example.it/preventivo",
+          "input": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      }
+    ]
+  },
+  "ok": false,
+  "errors": [
+    "modules[0].action.input.properties"
+  ]
+}

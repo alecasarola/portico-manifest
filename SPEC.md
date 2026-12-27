@@ -1,4 +1,4 @@
-# Portico Manifest 1.0
+# Portico Manifest 1.1
 
 Status: draft for review. Licence: Apache 2.0.
 
@@ -9,7 +9,8 @@ form it can read without guessing:
 - **what it costs**,
 - **which checks it passed before going online**, signed by whoever ran them,
 - **what it offers and where** (its modules),
-- **how to start it** under the right brand.
+- **how to start it** under the right brand,
+- **what an agent can do for its user** (actions, §4.1, since 1.1).
 
 A developer, or an AI, should be able to write one in a few seconds.
 
@@ -42,7 +43,7 @@ Required: `spec`, `app.name`, `app.url`, and at least one module. Everything els
 
 | Field | Type | Meaning |
 |---|---|---|
-| `spec` | `"1.0"` | The version of this specification (a later `1.x` is read too, §9). |
+| `spec` | `"1.1"` | The version of this specification: `"1.0"` or `"1.1"` (a later `1.x` is read too, §9). |
 | `updated` | date-time | When the manifest last changed. |
 | `app` | object | The app. |
 | `app.name` | string, 1-120 | Its name, as users see it. |
@@ -89,8 +90,66 @@ An assistant can send its user straight there.
 `type` is one of `info`, `booking`, `quote`, `order`, `contact`, `catalog`,
 `account`, `other`.
 
-Modules say where to go, not how to call an API. A protocol for actions may
-come in a later version.
+A module says where to go. Since 1.1 it can also say how an agent does the
+thing for its user (§4.1).
+
+### 4.1 Actions (1.1)
+
+A module may carry an `action`: how an AI agent sends the request on behalf
+of its user, after the user has approved it. Everything here is optional: a
+1.0 reader ignores `action` and still sends the user to `url`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `action.endpoint` | URL | Where the agent sends the request. `https://`, with the same origin as `app.url`. |
+| `action.method` | `"POST"` | The only value in 1.1. |
+| `action.consent` | `"required"` | The only value in 1.1: the agent sends only what its user approved, and says so in the request. |
+| `action.docs` | URL | Optional: a page that explains the action to people. |
+| `action.input` | object | A small JSON Schema of what to send (below). |
+
+`input` is a JSON Schema with `"type": "object"`, `properties` (1 to 20) and
+an optional `required` list of property names. Each property is
+`{"type": "string", "maxLength": n}` with `n` from 1 to 5000, an optional
+`format` (`email` or `tel`) and an optional `description` (1-200 characters).
+Property names are lowercase slugs.
+
+**The request.** `POST` to `endpoint` with `Content-Type: application/json`:
+
+```json
+{
+  "input": { "description": "Perde acqua dal sifone.", "name": "Anna Bianchi", "email": "anna@example.it" },
+  "consent": { "given": true, "at": "2026-12-27T09:30:00Z" },
+  "agent": { "name": "Example Assistant" }
+}
+```
+
+- `consent.given` is `true` only when the user approved this request, with
+  these values. `consent.at` is when.
+- `agent.name` is optional: the assistant's name, shown to the business.
+- An agent never invents values the user did not give.
+
+**The answer** is JSON, with `status`:
+
+| HTTP | `status` | Meaning |
+|---|---|---|
+| 200 | `received` | Taken. `id` (string), `message` (for the user) and an optional `reply_within_days` (number). |
+| 400 | `invalid` | `errors`: a list of `{ "field", "code" }`, `code` one of `missing`, `long`, `invalid`, `contact` (an e-mail or a phone is needed). |
+| 403 | `consent_required` | `consent.given` was not `true`. |
+| 429 | `busy` | Too many requests. `retry_after` in seconds. |
+| 404 | | The action is switched off. Send the user to `url`. |
+
+`GET endpoint` answers `{"action": <the same object as in the manifest>}`,
+so an agent can check it before sending.
+
+**OpenAPI.** A site with actions may also serve an OpenAPI 3.1 document that
+describes them at `https://<app>/.well-known/portico/openapi.json`, for agent
+tools that read OpenAPI.
+
+**For the site.** Treat every request as untrusted text: limit how many come
+from one network and to one address, never send the user's text on to
+others, and answer people only with fixed texts.
+
+The AI-Ready score (§6) is the same in 1.1.
 
 ## 5. Attestations
 
@@ -269,7 +328,7 @@ a manifest or an attestation.
 
 ## 9. Versions
 
-`spec` names the version. Versions 1.x add optional fields and listed values:
+`spec` names the version. 1.1 adds actions (§4.1). Versions 1.x add optional fields and listed values:
 a 1.0 consumer can read a 1.x manifest. In a manifest whose `spec` is a later
 1.x, a listed value the reader does not know is a warning, not an error. A
 change that breaks this is 2.0.

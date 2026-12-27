@@ -1,6 +1,6 @@
 {
   "name": "portico-manifest",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Portico Manifest: tell AI assistants who an app is for, what it costs, which checks it passed before going online, and how to start it. Validator and AI-Ready score.",
   "license": "Apache-2.0",
   "type": "module",

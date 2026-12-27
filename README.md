@@ -28,6 +28,10 @@ Served at `https://mario.example.it/.well-known/portico.json`:
 Add `attestations` when someone runs checks on the app before publishing and
 signs the result (SPEC.md §5).
 
+Since 1.1 a module can also carry an `action`: how an AI agent sends the
+request for its user, once the user has approved it (SPEC.md §4.1,
+`examples/craftsman.json`).
+
 ## Check a site
 
 ```
@@ -96,6 +100,9 @@ prima di andare online (firmati da chi li ha eseguiti) e come si attiva col
 proprio marchio. `npx portico-validate <indirizzo>` calcola il punteggio
 "AI-Ready" da 0 a 100 e dice cosa sistemare. La specifica è aperta (Apache 2.0)
 e qualsiasi attestatore che pubblica la propria chiave può firmare.
+Dalla 1.1 un modulo può avere un'`action`: come un agente AI invia la
+richiesta (un preventivo, una prenotazione) per conto del suo utente, dopo
+che l'utente l'ha approvata.
 
 ## Licence
 
